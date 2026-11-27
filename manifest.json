@@ -1,6 +1,5 @@
 {
-  "package": "anki_mcp_server",
-  "name": "AnkiMCP Server",
-  "conflicts": [],
-  "mod": 1795655954
+  "package": "ankimcp",
+  "name": "AnkiMCP",
+  "conflicts": []
 }
