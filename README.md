@@ -1,15 +1,19 @@
 # AnkiMCP
 
-Private source repository for the Anki MCP Server / Anki add-on.
+A private **Anki Model Context Protocol (MCP) Server** that connects Anki with AI assistants, enabling seamless interaction with flashcards, decks and Anki functionality.
 
-## Contents
+### ✨ Features
 
-The original add-on package is stored under `124672614/`, preserving its internal directory structure. It includes the MCP server, Anki integration primitives, transport/tunnel components, and bundled runtime dependencies.
+- 🧠 **MCP Server:** Connect Anki to AI assistants through the Model Context Protocol.
+- 📚 **Anki Integration:** Interact with Anki decks, cards and collection data.
+- 🗂️ **Deck Management:** Create and manage decks and nested deck structures.
+- 🔄 **Card Operations:** Access and manage flashcards through MCP tools.
+- 🌐 **Transport & Tunnelling:** Components for remote server connectivity.
+- 🔌 **Anki Add-on:** Integrates directly with the Anki desktop application.
+- 📦 **Bundled Dependencies:** Includes required runtime dependencies.
+- 🔒 **Security:** Private credentials and key material excluded from source control.
 
-## Security
+### 🛠️ Compatibility
 
-User-specific credentials and private-key material from the supplied archive were intentionally excluded. Configure secrets locally rather than committing them to source control.
-
-## Compatibility
-
-The add-on manifest identifies the package as `anki_mcp_server` and declares Anki version compatibility from 25.02 through 25.09.2.
+- **Package:** `anki_mcp_server`
+- **Anki Versions:** 25.02 – 25.09.2
