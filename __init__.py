@@ -322,19 +322,8 @@ def _on_profile_opened() -> None:
     _config_manager = ConfigManager(addon_package)
     config = _config_manager.load()
 
-    # Migrate installations that still carry the original hosted tunnel URL.
-    # Preserve any explicitly configured third-party/self-hosted relay.
-    legacy_tunnel_urls = {
-        "wss://tunnel.ankimcp.ai",
-        "wss://anki.sohom.co.uk",
-    }
-    staging_tunnel_url = "wss://ankimcp-platform.sohomx2008.workers.dev/__device/ws"
-    production_tunnel_url = "wss://anki.sohom.co.uk/__device/ws"
-    if config.tunnel_server_url.rstrip("/") in legacy_tunnel_urls or config.tunnel_server_url.rstrip("/") == staging_tunnel_url:
-        # The staging and production hostnames point to the same relay/database.
-        # Keep the already-issued device credential when moving between them.
-        config.tunnel_server_url = production_tunnel_url
-        _config_manager.save(config)
+    # Relay endpoints are user-configured; never migrate installs to a
+    # maintainer-owned or private relay by default.
 
     # Register the API key as a secret so file logging never writes it to disk
     # (OAuth tokens register themselves via CredentialsManager when loaded).
