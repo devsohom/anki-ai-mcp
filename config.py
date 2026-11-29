@@ -71,7 +71,7 @@ class Config:
     max_notes_per_batch: int = 100
 
     # Tunnel settings
-    tunnel_server_url: str = ""
+    tunnel_server_url: str = "wss://tunnel.ankimcp.ai"
     tunnel_client_id: str = "ankimcp-cli"
     # Optional username used by a self-hosted multi-user relay.
     # The relay must be configured to accept this header before switching URLs.
