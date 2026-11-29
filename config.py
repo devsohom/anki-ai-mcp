@@ -71,9 +71,9 @@ class Config:
     max_notes_per_batch: int = 100
 
     # Tunnel settings
-    tunnel_server_url: str = "wss://anki.sohom.co.uk/__device/ws"
+    tunnel_server_url: str = ""
     tunnel_client_id: str = "ankimcp-cli"
-    # Username used by the self-hosted multi-user relay (e.g. "sohom").
+    # Optional username used by a self-hosted multi-user relay.
     # The relay must be configured to accept this header before switching URLs.
     tunnel_username: str = ""
 
