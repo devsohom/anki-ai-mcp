@@ -244,19 +244,6 @@ class LoginDialog(QDialog):
         layout.setContentsMargins(28, 24, 28, 22)
         layout.setSpacing(13)
 
-        # Sohom AI brand header
-        brand_row = QHBoxLayout()
-        brand_row.addStretch()
-        logo = QLabel()
-        logo_path = __import__("pathlib").Path(__file__).resolve().parents[2] / "sohom_ai_logo.png"
-        pixmap = QPixmap(str(logo_path))
-        if not pixmap.isNull():
-            logo.setPixmap(pixmap.scaled(62, 62, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
-        logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        brand_row.addWidget(logo)
-        brand_row.addStretch()
-        layout.addLayout(brand_row)
-
         title = QLabel('<span style="color:#f5f5f5">Anki</span> <span style="color:#ff7900">MCP</span>')
         title.setObjectName("brandTitle")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
