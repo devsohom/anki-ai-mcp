@@ -1,31 +1,28 @@
-AnkiMCP Hosted Relay — production hostname build 0.42.1
-======================================================
+AnkiMCP Hosted Relay — Configuration Guide
+===========================================
 
-Relay WebSocket: wss://anki.sohom.co.uk/__device/ws
-Personal MCP endpoint: https://anki.sohom.co.uk/mcp/<username>
+This document describes how to configure AnkiMCP with a self-hosted relay.
+No relay hostname, account, invitation code, or user credentials are bundled
+with AnkiMCP.
 
 FIRST-TIME SETUP
 ----------------
-1. Install this add-on ZIP in Anki (Tools > Add-ons > Install from file).
+1. Install the AnkiMCP add-on ZIP in Anki (Tools > Add-ons > Install from file).
 2. Restart Anki and open Tools > AnkiMCP Server Settings.
-3. In Cloud Tunnel, paste a single-use invitation code supplied by the administrator.
-4. Select Register. The add-on creates a private device credential and connects in the background.
-5. Copy the personal MCP URL and AI connection code shown in the panel.
-6. Add the MCP URL to your AI client and complete its OAuth authorisation.
-
-EXISTING BETA INSTALLATIONS
----------------------------
-This build migrates the relay hostname from the staging workers.dev address to anki.sohom.co.uk automatically. Existing device credentials are preserved because both hostnames use the same relay and database.
+3. Configure the WebSocket relay URL supplied by your relay administrator.
+4. If the relay requires an account name, enter the username supplied by the
+   administrator. Leave it blank if the relay does not use usernames.
+5. Complete the relay's device registration and OAuth authorisation flow.
 
 SECURITY
 --------
-- Invitation codes are single-use and expire.
-- Device credentials remain stored locally in Anki's user_files directory.
-- MCP access is protected by OAuth; the URL is not a password.
-- Read-only access is the default. Write/review scopes require explicit authorisation.
-- Never share device credentials or AI connection codes with untrusted people.
+- Relay URLs and usernames are configuration, not credentials.
+- Device credentials are generated separately for each installation and are
+  stored locally in Anki's user_files directory.
+- Never commit device credentials, OAuth tokens, invitation codes, or API keys.
+- Keep private relay configuration out of shared source code.
 
 NOTES
 -----
-- Keep Anki running while using the remote MCP connection.
-- The relay supports one active Anki device connection per account in this release.
+- Keep Anki running while using a remote MCP connection.
+- Relay capacity and device limits depend on the relay implementation.
