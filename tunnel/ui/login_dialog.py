@@ -216,7 +216,7 @@ class LoginDialog(QDialog):
     # ------------------------------------------------------------------
 
     def _setup_ui(self) -> None:
-        self.setWindowTitle("Sohom AI — Connect Anki")
+        self.setWindowTitle("AnkiMCP — Connect Anki")
         self.setMinimumWidth(560)
         self.setModal(True)
         self.setStyleSheet("""
@@ -257,11 +257,11 @@ class LoginDialog(QDialog):
         brand_row.addStretch()
         layout.addLayout(brand_row)
 
-        title = QLabel('<span style="color:#f5f5f5">Sohom</span> <span style="color:#ff7900">AI</span>')
+        title = QLabel('<span style="color:#f5f5f5">Anki</span> <span style="color:#ff7900">MCP</span>')
         title.setObjectName("brandTitle")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
-        subtitle = QLabel("Connect your Anki to Sohom AI")
+        subtitle = QLabel("Connect Anki to your AI assistant")
         subtitle.setObjectName("subtitle")
         subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(subtitle)
@@ -433,7 +433,7 @@ class LoginDialog(QDialog):
         success_font = QFont()
         success_font.setPointSize(12)
         self._status_label.setFont(success_font)
-        self._status_label.setText("✓  Connected to Sohom AI")
+        self._status_label.setText("✓  AnkiMCP connected")
         self._status_detail.setText(f"Signed in as {email}")
 
         self._cancel_button.setText("Close")
