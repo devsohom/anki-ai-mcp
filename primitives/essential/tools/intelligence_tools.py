@@ -776,3 +776,120 @@ def smart_filtered_deck(
     result["focus"] = focus
     result["source_deck"] = source_deck
     return result
+
+
+@Tool(
+    "weak_card_detection",
+    "Rank individual cards that have repeatedly lapsed or have weak recent review outcomes. "
+    "Returns note prompts and scheduling evidence so the user can prioritise targeted revision.",
+    title="Weak Card Detection",
+)
+def weak_card_detection(
+    deck: Annotated[str, Field(description="Deck name, including subdecks")],
+    minimum_lapses: Annotated[int, Field(description="Minimum lifetime lapses to include (1-20)")] = 2,
+    limit: Annotated[int, Field(description="Maximum weak cards to return (1-100)")] = 30,
+) -> dict[str, Any]:
+    if not 1 <= minimum_lapses <= 20 or not 1 <= limit <= 100:
+        raise HandlerError("minimum_lapses must be 1-20 and limit must be 1-100", code="validation_error")
+    col = get_col()
+    ids = _card_ids(col, deck, _MAX_ANALYSIS_CARDS)
+    rows = _fetch_card_rows(col, ids)
+    weak = [row for row in rows if row[7] >= minimum_lapses]
+    weak.sort(key=lambda row: (-row[7], -row[6], row[0]))
+    result = []
+    for row in weak[:limit]:
+        cid, nid, queue, _ctype, _due, interval, reps, lapses, tags = row
+        try:
+            note = col.get_note(nid)
+            prompt = _clean_html(note.fields[0]) if note.fields else ""
+        except Exception:
+            prompt = ""
+        result.append({
+            "card_id": cid,
+            "note_id": nid,
+            "prompt": prompt[:240],
+            "lapses": lapses,
+            "reviews": reps,
+            "lapse_rate": round(lapses / max(1, reps), 3),
+            "interval_days": interval,
+            "queue": {-1: "suspended", -2: "sibling_buried", -3: "buried", 0: "new", 1: "learning", 2: "review", 3: "day_learning"}.get(queue, str(queue)),
+            "tags": (tags or "").split(),
+        })
+    return {
+        "deck": deck,
+        "cards_analysed": len(rows),
+        "weak_cards_found": len(weak),
+        "minimum_lapses": minimum_lapses,
+        "weak_cards": result,
+        "note": "Lifetime lapse counts are a prioritisation signal, not proof that the underlying topic is poorly understood.",
+    }
+
+
+@Tool(
+    "duplicate_note_detection",
+    "Find exact duplicate first-field prompts within a deck. HTML is stripped and whitespace/case "
+    "are normalised before grouping. Read-only; no notes are merged or deleted.",
+    title="Duplicate Note Detection",
+)
+def duplicate_note_detection(
+    deck: Annotated[str, Field(description="Deck name, including subdecks")],
+    max_notes: Annotated[int, Field(description="Maximum notes to inspect (1-10000)")] = 5000,
+) -> dict[str, Any]:
+    if not 1 <= max_notes <= 10000:
+        raise HandlerError("max_notes must be between 1 and 10000", code="validation_error")
+    col = get_col()
+    ids = _note_ids(col, deck, max_notes)
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for nid in ids:
+        try:
+            note = col.get_note(nid)
+        except Exception:
+            continue
+        first = _clean_html(note.fields[0]) if note.fields else ""
+        key = re.sub(r"\\s+", " ", first.lower()).strip()
+        if key:
+            groups[key].append({
+                "note_id": nid,
+                "model": note.note_type()["name"],
+                "first_field": first[:220],
+            })
+    duplicates = [items for items in groups.values() if len(items) > 1]
+    duplicates.sort(key=lambda items: (-len(items), items[0]["first_field"].lower()))
+    return {
+        "deck": deck,
+        "notes_inspected": len(ids),
+        "duplicate_groups": len(duplicates),
+        "duplicate_notes": sum(len(items) for items in duplicates),
+        "groups": duplicates[:200],
+        "has_more_groups": len(duplicates) > 200,
+        "warning": "Matching first fields are only candidate duplicates. Compare answers, media, tags and review histories before deciding whether to merge or delete.",
+    }
+
+
+@Tool(
+    "exam_mode_answer_key",
+    "Reveal rendered answers for card IDs from a completed exam-mode session. Use only after "
+    "the user has attempted the questions; this tool is deliberately separate from question generation.",
+    title="Exam Mode Answer Key",
+)
+def exam_mode_answer_key(
+    card_ids: Annotated[list[int], Field(description="Card IDs returned by exam_mode_generate (1-100)")],
+) -> dict[str, Any]:
+    if not card_ids or len(card_ids) > 100:
+        raise HandlerError("Provide between 1 and 100 card IDs", code="validation_error")
+    col = get_col()
+    from ._render_helpers import render_answer
+    answers = []
+    missing = []
+    for cid in dict.fromkeys(card_ids):
+        try:
+            card = col.get_card(cid)
+            answers.append({"card_id": cid, "note_id": card.nid, "answer_html": render_answer(card)})
+        except Exception:
+            missing.append(cid)
+    return {
+        "answers": answers,
+        "returned": len(answers),
+        "not_found": missing,
+        "note": "Answers are rendered from the current note type template and may include mark schemes or media.",
+    }
