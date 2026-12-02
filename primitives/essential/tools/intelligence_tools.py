@@ -534,9 +534,9 @@ def revision_planner(
     rows = _fetch_card_rows(col, ids)
     today = col.sched.today
     cutoff = col.sched.day_cutoff
-    due_now = sum(1 for r in rows if (r[2] in (2, 3) and r[4] <= today) or (r[2] == 1 and r[4] <= cutoff))
+    due_through_exam = sum(1 for r in rows if (r[2] in (2, 3) and r[4] <= today + days_left) or r[2] == 1)
     new_count = sum(1 for r in rows if r[2] == 0)
-    daily_review_target = math.ceil(due_now / days_left)
+    daily_review_target = math.ceil(due_through_exam / days_left)
     daily_new_target = math.ceil(new_count / days_left)
     estimated_daily_seconds = daily_review_target * seconds_per_review + daily_new_target * seconds_per_new_card
     capacity_reviews = daily_minutes * 60 // seconds_per_review
@@ -544,7 +544,7 @@ def revision_planner(
         "deck": deck,
         "exam_date": target.isoformat(),
         "days_remaining": days_left,
-        "current_due_or_learning_cards": due_now,
+        "scheduled_review_or_learning_cards_through_exam": due_through_exam,
         "new_cards_remaining": new_count,
         "suggested_reviews_per_day_minimum": daily_review_target,
         "suggested_new_cards_per_day": daily_new_target,
