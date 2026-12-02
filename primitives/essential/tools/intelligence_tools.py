@@ -32,10 +32,10 @@ _STOP_WORDS = {
 
 def _clean_html(value: str) -> str:
     """Convert note HTML to compact plain text for matching and diagnostics."""
-    value = re.sub(r"(?is)<(script|style).*?>.*?</\\1>", " ", value or "")
+    value = re.sub(r"(?is)<(script|style).*?>.*?</\1>", " ", value or "")
     value = re.sub(r"(?s)<!--.*?-->", " ", value)
     value = re.sub(r"(?s)<[^>]+>", " ", value)
-    return re.sub(r"\\s+", " ", unescape(value)).strip()
+    return re.sub(r"\s+", " ", unescape(value)).strip()
 
 
 def _tokens(value: str) -> set[str]:
@@ -91,14 +91,14 @@ def _note_plain_text(note: Any) -> str:
 
 
 def _media_references(text: str) -> set[str]:
-    refs = set(re.findall(r"""(?i)(?:src|href)\\s*=\\s*["']([^"']+)["']""", text or ""))
-    refs.update(re.findall(r"\\[sound:([^\\]]+)\\]", text or "", flags=re.I))
+    refs = set(re.findall(r"""(?i)(?:src|href)\s*=\s*["']([^"']+)["']""", text or ""))
+    refs.update(re.findall(r"\[sound:([^\]]+)\]", text or "", flags=re.I))
     result: set[str] = set()
     for ref in refs:
         ref = unescape(ref).strip()
         if not ref or ref.startswith(("http://", "https://", "data:", "blob:")):
             continue
-        result.add(ref.replace("\\\\", "/").rsplit("/", 1)[-1])
+        result.add(ref.replace("\\", "/").rsplit("/", 1)[-1])
     return result
 
 
@@ -667,7 +667,7 @@ def auto_tag_cards(
     if not rules or not 1 <= max_notes <= _MAX_ANALYSIS_CARDS:
         raise HandlerError("Provide keyword rules and max_notes between 1 and 5000", code="validation_error")
     for tag, keywords in rules.items():
-        if not tag.strip() or re.search(r"\\s", tag) or not keywords:
+        if not tag.strip() or re.search(r"\s", tag) or not keywords:
             raise HandlerError(f"Invalid tag rule: {tag!r}. Tags must be non-empty and contain no spaces; keywords cannot be empty.", code="validation_error")
     col = get_col()
     note_ids = _note_ids(col, deck, max_notes)
