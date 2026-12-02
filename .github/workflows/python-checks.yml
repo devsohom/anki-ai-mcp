@@ -1,0 +1,22 @@
+name: Python checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  syntax-and-registration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Compile Python modules
+        run: python -m compileall -q primitives config.py connection_manager.py handler_registry.py handler_wrappers.py mcp_server.py request_processor.py tool_decorator.py
+      - name: Check MCP tool registration
+        run: python -m unittest discover -s tests -v
