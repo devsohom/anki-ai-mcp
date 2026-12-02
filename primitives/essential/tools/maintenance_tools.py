@@ -333,7 +333,7 @@ def restore_notes_backup(
     created_ids = []
     if not dry_run:
         for record, model, deck in ready:
-            note = col.new_note(model)
+            from anki.notes import Note\n            note = Note(col, model)
             for field_name, value in record["fields"].items():
                 note[field_name] = value
             note.tags = list(record.get("tags", []))
