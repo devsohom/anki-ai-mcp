@@ -35,14 +35,14 @@ def _references(value: str) -> set[str]:
     import re
     from html import unescape
 
-    found = set(re.findall(r"""(?i)(?:src|href)\\s*=\\s*["']([^"']+)["']""", value or ""))
-    found.update(re.findall(r"\\[sound:([^\\]]+)\\]", value or "", flags=re.I))
+    found = set(re.findall(r"""(?i)(?:src|href)\s*=\s*["']([^"']+)["']""", value or ""))
+    found.update(re.findall(r"\[sound:([^\]]+)\]", value or "", flags=re.I))
     names = set()
     for item in found:
         item = unescape(item).strip()
         if not item or item.startswith(("http://", "https://", "data:", "blob:")):
             continue
-        names.add(item.replace("\\\\", "/").rsplit("/", 1)[-1])
+        names.add(item.replace("\\", "/").rsplit("/", 1)[-1])
     return names
 
 
