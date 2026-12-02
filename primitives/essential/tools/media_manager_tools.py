@@ -249,7 +249,7 @@ def transform_media_image(
         width, height = image.size
         if max(width, height) > max_dimension:
             scale = max_dimension / max(width, height)
-            image = image.resize((max(1, round(width * scale)), max(1, round(height * scale))), Image.Resampling.LANCZOS)
+            image = image.resize((max(1, round(width * scale)), max(1, round(height * scale))), getattr(Image, 'Resampling', Image).LANCZOS)
         w, h = image.size
         px = image.load()
         corner_samples = [px[0, 0], px[w - 1, 0], px[0, h - 1], px[w - 1, h - 1]]
@@ -272,6 +272,8 @@ def transform_media_image(
         fmt = {".jpg": "JPEG", ".jpeg": "JPEG", ".webp": "WEBP", ".png": "PNG"}.get(suffix)
         if fmt is None:
             raise HandlerError("output_filename must end in .png, .jpg, .jpeg or .webp", code="validation_error")
+        if background == "transparent" and fmt == "JPEG":
+            raise HandlerError("Transparent backgrounds require PNG or WEBP output", code="validation_error")
         if fmt == "JPEG" and result.mode == "RGBA":
             flattened = Image.new("RGB", result.size, (0, 0, 0))
             flattened.paste(result, mask=result.getchannel("A"))
