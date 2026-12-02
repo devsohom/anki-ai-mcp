@@ -365,7 +365,7 @@ def deck_health_check(
         if not note.tags:
             untagged += 1
         first = _clean_html(note.fields[0]) if note.fields else ""
-        key = re.sub(r"[^a-z0-9]+", " ", first.lower()).strip()
+        key = re.sub(r"\s+", " ", first.lower()).strip()
         if key:
             first_fields[key].append(nid)
         for value in note.fields:
@@ -846,7 +846,7 @@ def duplicate_note_detection(
         except Exception:
             continue
         first = _clean_html(note.fields[0]) if note.fields else ""
-        key = re.sub(r"\\s+", " ", first.lower()).strip()
+        key = re.sub(r"\s+", " ", first.lower()).strip()
         if key:
             groups[key].append({
                 "note_id": nid,
