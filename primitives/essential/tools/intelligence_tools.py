@@ -555,7 +555,7 @@ def revision_planner(
         "assumptions": {
             "seconds_per_review": seconds_per_review,
             "seconds_per_new_card": seconds_per_new_card,
-            "new review cards created by these new cards are not fully modelled",
+            "future_reviews_from_new_cards_modelled": false,
         },
         "warning": "Planning estimate only. Actual reviews depend on Anki scheduling, forgetting and daily performance.",
     }
