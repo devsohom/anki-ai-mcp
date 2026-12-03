@@ -1,6 +1,4 @@
 """Non-destructive Anki media inspection, transformation and replacement tools."""
-from __future__ import annotations
-
 from typing import Annotated, Any, Literal
 from pathlib import Path
 from io import BytesIO

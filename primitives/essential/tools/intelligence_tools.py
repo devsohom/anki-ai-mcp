@@ -3,8 +3,6 @@
 All operations run on Anki's main thread through the existing Tool registry.
 Heuristic tools label their outputs as estimates and never silently mutate notes.
 """
-from __future__ import annotations
-
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from difflib import SequenceMatcher

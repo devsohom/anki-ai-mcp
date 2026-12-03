@@ -4,8 +4,6 @@ Snapshots and JSON exports are stored inside the active Anki profile, outside th
 Git repository. Restore operations are preview-first and create new notes unless
 an explicit snapshot restore targets an existing note.
 """
-from __future__ import annotations
-
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Any
