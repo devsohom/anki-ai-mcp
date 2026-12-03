@@ -76,6 +76,29 @@ class ToolRegistrationTests(unittest.TestCase):
         names = collect_tool_names()
         self.assertGreaterEqual(len(names), 80)
 
+    def test_new_tool_modules_use_runtime_resolvable_annotations(self) -> None:
+        # The FastMCP wrapper is created in tool_decorator.py. These modules must
+        # expose evaluated annotations so Pydantic can resolve typing.Literal,
+        # Annotated and other imported names while generating tool argument models.
+        for filename in (
+            "intelligence_tools.py",
+            "media_manager_tools.py",
+            "maintenance_tools.py",
+        ):
+            path = TOOLS_ROOT / filename
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            postponed = any(
+                isinstance(node, ast.ImportFrom)
+                and node.module == "__future__"
+                and any(alias.name == "annotations" for alias in node.names)
+                for node in tree.body
+            )
+            self.assertFalse(
+                postponed,
+                f"{filename} must not postpone annotations: FastMCP/Pydantic "
+                "builds its argument model from the registered wrapper namespace.",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
