@@ -71,7 +71,7 @@ class Config:
     max_notes_per_batch: int = 100
 
     # Tunnel settings
-    tunnel_server_url: str = ""
+    tunnel_server_url: str = "wss://anki.sohom.co.uk/__device/ws"
     tunnel_client_id: str = "ankimcp-cli"
     # Optional username used by a self-hosted multi-user relay.
     # The relay must be configured to accept this header before switching URLs.
@@ -166,9 +166,27 @@ class Config:
             >>> Config.from_dict({"unknown_field": "ignored"})
             Config(http_enabled=True, ...)  # Uses all defaults
         """
-        return cls(
-            **{k: v for k, v in data.items() if k in cls.__dataclass_fields__}
-        )
+        values = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
+        # The hosted Cloudflare relay accepts device WebSockets at
+        # /__device/ws. Earlier builds incorrectly saved either the generated
+        # personal MCP URL (/mcp/<username>) or the bare host. Migrate those
+        # known legacy values without changing custom relay endpoints.
+        relay_url = str(values.get("tunnel_server_url", "") or "").strip()
+        if not relay_url:
+            relay_url = "wss://anki.sohom.co.uk/__device/ws"
+        else:
+            from urllib.parse import urlsplit, urlunsplit
+            parsed = urlsplit(relay_url)
+            if (
+                parsed.scheme in ("ws", "wss")
+                and parsed.netloc.lower() == "anki.sohom.co.uk"
+                and parsed.path in ("", "/", "/mcp/sohom", "/mcp")
+            ):
+                relay_url = urlunsplit((
+                    parsed.scheme, parsed.netloc, "/__device/ws", "", ""
+                ))
+        values["tunnel_server_url"] = relay_url
+        return cls(**values)
 
 
 def get_max_notes_per_batch() -> int:
