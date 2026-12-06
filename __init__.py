@@ -471,7 +471,7 @@ def _show_settings() -> None:
 
     # Create dialog
     dialog = QDialog(mw)
-    dialog.setWindowTitle(f"AnkiMCP Server v{__version__}")
+    dialog.setWindowTitle("Anki AI MCP")
     dialog.setMinimumWidth(450)
 
     layout = QVBoxLayout()
